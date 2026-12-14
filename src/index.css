@@ -1,0 +1,399 @@
+@font-face {
+  font-family: 'Chaos Aura';
+  src: url('/fonts/Chaos%20Aura.otf') format('opentype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Scratches';
+  src: url('/fonts/Scratches.otf') format('opentype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; }
+body {
+  background: #222;
+  color: #111;
+  font-family: 'Scratches', sans-serif;
+}
+button, input, textarea, select { font: inherit; }
+
+.app {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: clip;
+}
+
+/* ---------- Transición entre escenas: la nueva sube desde abajo ---------- */
+.pantalla {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  container-type: size;
+  transition: translate 1s cubic-bezier(0.7, 0, 0.2, 1);
+}
+.pantalla--arriba { translate: 0 -100%; }
+.pantalla--abajo { translate: 0 100%; }
+
+/* ---------- Escena 1 ---------- */
+.camara {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+  transition: transform 0.7s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.fondo {
+  position: absolute;
+  max-width: none;
+  transition: filter 0.7s, transform 0.7s;
+}
+.con-zoom .fondo {
+  filter: blur(var(--desenfoque));
+  transform: scale(1.04);
+}
+.persona {
+  position: absolute;
+  translate: -50% -100%; /* el punto de apoyo son los pies */
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.persona__gif {
+  display: block;
+  height: 100%;
+  width: auto;
+  max-width: none;
+}
+
+/* ---------- Nube de diálogo ---------- */
+.dialogo {
+  position: absolute;
+  top: 4%;
+  left: 50%;
+  translate: -50% 0;
+  width: min(100cqw, 47.3cqh * var(--ratio));
+  aspect-ratio: var(--ratio);
+  container-type: inline-size;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.35s, visibility 0.35s;
+}
+.con-zoom .dialogo {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0.3s;
+}
+.dialogo__nube {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.dialogo__texto {
+  position: absolute;
+  text-align: center;
+  overflow: hidden;
+}
+.dialogo__scroll {
+  position: absolute;
+  inset: clamp(8px, 4cqh, 32px) 0;
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+}
+.dialogo__scroll p {
+  margin: auto 0;
+  font-size: clamp(12px, 5.5cqw, 26px);
+  line-height: 1.3;
+}
+.dialogo__scroll { bottom: calc(clamp(8px, 4cqh, 32px) + var(--ajuste-lineas, 0px)); }
+
+/* Desliza sin mostrar la barra */
+.sin-barra {
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.sin-barra::-webkit-scrollbar { display: none; }
+
+/* ---------- Flecha ---------- */
+.flecha {
+  position: absolute;
+  bottom: max(8px, env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  translate: -50% 0;
+  width: clamp(75px, 15.6cqh, 140px);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.6s, visibility 0.6s;
+}
+.flecha--visible { opacity: 1; visibility: visible; }
+.flecha__imagen {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  rotate: 90deg; /* apunta a la derecha -> girada apunta abajo */
+}
+
+/* ---------- Escena 2 ---------- */
+.fondo-completo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.contenido {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  justify-items: center;
+  gap: 6cqh;
+  padding: 5cqh 8cqw calc(clamp(48px, 10cqh, 90px) + 24px); /* deja libre la flecha */
+}
+.logo {
+  width: min(60cqw, 360px);
+  height: 20cqh;
+  object-fit: contain;
+}
+.mensaje {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2cqh;
+  padding-top: 8cqh;
+  width: min(100%, 34ch);
+  min-height: 0;
+  font-size: clamp(1.25rem, 3.2cqmin, 2rem);
+  line-height: 1.5;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.mensaje__subtitulo {
+  margin: 0;
+  font-family: 'Chaos Aura', sans-serif;
+  font-size: clamp(1.6rem, 4.8cqh, 2.8rem);
+  line-height: 1.2;
+}
+.mensaje p { margin: 0; }
+
+/* ---------- Escena 3: respuesta personal ---------- */
+.respuesta {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 22.8cqh 8cqw 8cqh;
+  text-align: center;
+}
+.respuesta__subtitulo {
+  width: min(80cqw, 520px);
+  margin: 0;
+  font-family: 'Chaos Aura', sans-serif;
+  font-size: clamp(1.8rem, 5cqh, 3.2rem);
+  font-weight: normal;
+  line-height: 1.25;
+}
+.respuesta__formulario {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  margin-top: 4.3cqh;
+}
+.respuesta__campo {
+  position: relative;
+  width: min(35cqw, 560px);
+  aspect-ratio: 2.6;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #dec29d;
+}
+.respuesta__entrada {
+  position: absolute;
+  inset: 10% 8%;
+  width: 84%;
+  height: 80%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  resize: none;
+  background: transparent;
+  color: #111;
+  font: inherit;
+  font-size: clamp(1.25rem, 3.8cqh, 2rem);
+  line-height: 1.4;
+  text-align: left;
+}
+.respuesta__entrada:focus-visible {
+  outline: 2px solid #518d38;
+  outline-offset: 3px;
+}
+.respuesta__enviar {
+  min-width: 200px;
+  min-height: 80px;
+  margin-top: 5.5cqh;
+  padding: 0.6em 1.8em;
+  border: 0;
+  border-radius: 14px;
+  background: #000;
+  color: #fff;
+  cursor: pointer;
+  font-size: clamp(1.25rem, 2.5cqh, 1.75rem);
+}
+.respuesta__estado {
+  min-height: 1.5em;
+  margin: 1cqh 0 0;
+  font-size: clamp(0.875rem, 1.8cqh, 1.125rem);
+}
+.solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+/* ---------- Escena 4: elección de pronombres ---------- */
+.pronombres {
+  position: absolute;
+  inset: 41cqh 0 auto;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 6cqw;
+  text-align: center;
+}
+.pronombres__titulo {
+  width: min(90cqw, 700px);
+  margin: 0;
+  font-family: 'Chaos Aura', sans-serif;
+  font-size: clamp(2rem, 4.8cqh, 3rem);
+  font-weight: normal;
+  line-height: 1.2;
+}
+.pronombres__opciones {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2cqw;
+  margin-top: 3.5cqh;
+}
+.pronombres__opcion {
+  width: min(11cqw, 150px);
+  aspect-ratio: 484 / 130;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  cursor: pointer;
+}
+.pronombres__opcion--activa {
+  outline: 3px solid #518d38;
+  outline-offset: 3px;
+}
+.pronombres__imagen {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  object-fit: fill;
+}
+
+/* Recuadros para los archivos que aún faltan */
+.falta {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 2px dashed #333;
+  background: #ddd8;
+  color: #111;
+  font: bold 12px/1.3 monospace;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.fondo.falta, .fondo-completo.falta { place-items: start center; padding-top: 45%; background: #8fa9b8; }
+.fondo-completo.falta { padding-top: 0; align-items: center; justify-items: start; padding-left: 8px; }
+.persona__gif.falta { aspect-ratio: 3 / 5; background: #f4c46b; }
+.dialogo__nube.falta { place-items: start center; padding-top: 6%; border-radius: 45%; background: #fff; }
+.flecha__imagen.falta { font-size: 9px; }
+
+.persona:focus-visible, .flecha:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+/* Celular acostado: la nube va a un lado */
+@media (orientation: landscape) {
+  .dialogo {
+    top: var(--dialogo-top);
+    left: var(--dialogo-left);
+    translate: 0 0;
+    width: var(--dialogo-width, min(44cqw, 48.4cqh * var(--ratio)));
+  }
+  .dialogo--izquierda .dialogo__nube {
+    transform: scaleX(-1);
+  }
+  .dialogo__texto {
+    text-align: left;
+  }
+}
+
+@media (min-width: 900px) and (orientation: landscape) {
+  .logo {
+    position: absolute;
+    top: -11.2cqh;
+    left: 50%;
+    translate: -50% 0;
+    width: min(110cqw, 920px);
+    height: auto;
+  }
+  .mensaje { grid-row: 2; }
+}
+
+@media (orientation: portrait) {
+  .respuesta {
+    padding-top: 17cqh;
+  }
+  .respuesta__campo {
+    width: min(80cqw, 560px);
+    aspect-ratio: 1.8;
+  }
+  .respuesta__enviar {
+    min-width: 160px;
+    min-height: 64px;
+  }
+  .pronombres {
+    inset-block-start: 36cqh;
+  }
+  .pronombres__opciones {
+    gap: 3cqw;
+  }
+  .pronombres__opcion {
+    width: min(27cqw, 150px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pantalla, .camara, .fondo { transition: none; }
+}

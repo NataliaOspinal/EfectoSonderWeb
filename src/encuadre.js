@@ -1,0 +1,65 @@
+import { DIALOGO, ZOOM } from './config'
+
+const limitar = (v, min, max) => Math.min(Math.max(v, min), max)
+
+// Calcula dónde va el fondo, la persona y la "cámara" para una pantalla W x H
+export function encuadre(W, H, fondo, spawn) {
+  const { ancho, alto, alturaZonaSpawn, persona } = fondo
+
+  // Fondo: llena la pantalla sin deformarse (como "cover"), pegado abajo
+  const escala = Math.max(W / ancho, H / alto)
+  const w = ancho * escala
+  const h = alto * escala
+  const izq = (W - w) / 2
+  const arriba = H - h
+
+  const altura = persona.altura * escala
+
+  // Zoom: acerca la cámara a la persona sin salirse de la imagen
+  const z = limitar((H * ZOOM.alturaPersona) / altura, 1.15, 3)
+  const focoHorizontal = spawn.x >= 0.5 ? 1 - ZOOM.focoHorizontal : ZOOM.focoHorizontal
+  const focoX = W * (W > H ? focoHorizontal : 0.5)
+  const xMin = izq + focoX / z
+  const xMax = izq + w - (W - focoX) / z
+  const x = xMin + spawn.x * (xMax - xMin)
+  const zonaSpawn = Math.min(alturaZonaSpawn * escala, H)
+  const pies = Math.min(H, H - spawn.desdeSuelo * zonaSpawn + 10)
+  const tx = limitar(focoX - z * x, W - z * (izq + w), -z * izq)
+  const focoY = H * (W > H ? ZOOM.piesHorizontal : ZOOM.pies)
+  const ty = limitar(focoY - z * pies, H - z * H, -z * arriba)
+  const ratioDialogo = DIALOGO.ancho / DIALOGO.alto
+  const escalaDialogo = W >= 900 ? 1.1 : 1
+  const dialogoWidth = Math.min(W * 0.44, H * 0.484 * ratioDialogo) * escalaDialogo
+  const alturaDialogo = dialogoWidth / ratioDialogo
+  const cabeza = ty + z * (pies - altura)
+  const dialogoTop = limitar(
+    cabeza - alturaDialogo + H * 0.05,
+    0,
+    H - alturaDialogo,
+  )
+  const centroPersona = tx + z * x
+  const anchoPersona = altura * z * (9 / 16)
+  const margenDialogo = Math.min(W * 0.02, 20)
+  const dialogoLeft = limitar(
+    spawn.x >= 0.5
+      ? centroPersona - anchoPersona / 2 - margenDialogo - dialogoWidth
+      : centroPersona + anchoPersona / 2 + margenDialogo,
+    0,
+    W - dialogoWidth,
+  )
+
+  return {
+    fondo: {
+      left: izq,
+      top: arriba,
+      width: w,
+      height: h,
+      transformOrigin: `${x - izq}px ${pies - arriba}px`,
+    },
+    persona: { left: x, top: pies, height: altura },
+    camara: `translate(${tx}px, ${ty}px) scale(${z})`,
+    dialogoTop,
+    dialogoWidth,
+    dialogoLeft,
+  }
+}
