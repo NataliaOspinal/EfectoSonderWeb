@@ -1,9 +1,9 @@
-import { DIALOGO, ZOOM } from './config'
+import { DIALOGO, ZOOM } from './config.js'
 
 const limitar = (v, min, max) => Math.min(Math.max(v, min), max)
 
 // Calcula dónde va el fondo, la persona y la "cámara" para una pantalla W x H
-export function encuadre(W, H, fondo, spawn) {
+export function encuadre(W, H, fondo, spawn, anchoEscena = W, scrollLeft = 0) {
   const { ancho, alto, alturaZonaSpawn, persona } = fondo
 
   // Fondo: llena la pantalla sin deformarse (como "cover"), pegado abajo
@@ -24,13 +24,19 @@ export function encuadre(W, H, fondo, spawn) {
   const anchoPersonaBase = altura * (9 / 16)
   const x = spawn.posicionX === undefined
     ? xMin + spawn.x * (xMax - xMin)
-    : anchoPersonaBase / 2 + spawn.posicionX * (W - anchoPersonaBase)
+    : anchoPersonaBase / 2 + spawn.posicionX * (anchoEscena - anchoPersonaBase)
   const zonaSpawn = Math.min(alturaZonaSpawn * escala, H)
   const pies = Math.min(
-    H,
+    H + 20,
     H - spawn.desdeSuelo * zonaSpawn + 10 + (spawn.desplazamientoPies ?? 0),
   )
-  const tx = limitar(focoX - z * x, W - z * (izq + w), -z * izq)
+  const tx = anchoEscena > W
+    ? limitar(
+      focoX + scrollLeft - z * x,
+      W + scrollLeft - z * anchoEscena,
+      scrollLeft,
+    )
+    : limitar(focoX - z * x, W - z * (izq + w), -z * izq)
   const focoY = H * (W > H ? ZOOM.piesHorizontal : ZOOM.pies)
   const ty = limitar(focoY - z * pies, H - z * H, -z * arriba)
   const ratioDialogo = DIALOGO.ancho / DIALOGO.alto
@@ -43,7 +49,7 @@ export function encuadre(W, H, fondo, spawn) {
     0,
     H - alturaDialogo,
   )
-  const centroPersona = tx + z * x
+  const centroPersona = tx + z * x - scrollLeft
   const anchoPersona = altura * z * (9 / 16)
   const margenDialogo = Math.min(W * 0.02, 20)
   const dialogoLeft = limitar(

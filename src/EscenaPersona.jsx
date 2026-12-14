@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ESPERA_FLECHA_MS, FONDOS, ZOOM } from './config'
 import { PERSONAS } from './datos/personas'
-import { encuadre } from './encuadre'
+import { distribuirPersonas, vistaDePersona } from './distribucionPersonas'
 import { useEsVertical, useTrasEspera } from './hooks'
 import { usePantalla } from './usePantalla'
 import Dialogo from './Dialogo'
@@ -20,70 +20,6 @@ function sortearPersona() {
   return opciones[Math.floor(Math.random() * opciones.length)]
 }
 
-function crearFondoPersona(fondo, factorTamano) {
-  if (factorTamano === 1) return fondo
-
-  return {
-    ...fondo,
-    persona: {
-      ...fondo.persona,
-      altura: fondo.persona.altura * factorTamano,
-    },
-  }
-}
-
-function vistaDePersona(W, H, fondo, persona) {
-  const vistaBase = encuadre(W, H, fondo, persona.spawn)
-  const factorTamano = 1 + (1 - vistaBase.persona.top / H) * 0.22
-  return encuadre(W, H, crearFondoPersona(fondo, factorTamano), persona.spawn)
-}
-
-function rectanguloDePersona(posicion) {
-  const ancho = posicion.height * (9 / 16)
-  return {
-    left: posicion.left - ancho / 2,
-    top: posicion.top - posicion.height,
-    right: posicion.left + ancho / 2,
-    bottom: posicion.top,
-  }
-}
-
-function seSolapanMenosDeLaMitad(rectangulo, otro) {
-  const ancho = Math.max(0, Math.min(rectangulo.right, otro.right) - Math.max(rectangulo.left, otro.left))
-  const alto = Math.max(0, Math.min(rectangulo.bottom, otro.bottom) - Math.max(rectangulo.top, otro.top))
-  const areaSolapada = ancho * alto
-  const area = (rect) => (rect.right - rect.left) * (rect.bottom - rect.top)
-
-  return areaSolapada <= Math.min(area(rectangulo), area(otro)) * 0.5
-}
-
-function buscarUbicacion(personas, W, H, fondo) {
-  const rectangulosExistentes = personas.map((persona) => (
-    rectanguloDePersona(vistaDePersona(W, H, fondo, persona).persona)
-  ))
-
-  for (let intento = 0; intento < 600; intento += 1) {
-    const posicionX = Math.random()
-    const persona = {
-      spawn: {
-        x: posicionX,
-        posicionX,
-        desdeSuelo: Math.random(),
-        desplazamientoPies: 10,
-      },
-    }
-    const rectangulo = rectanguloDePersona(
-      vistaDePersona(W, H, fondo, persona).persona,
-    )
-
-    if (rectangulosExistentes.every((otro) => seSolapanMenosDeLaMitad(rectangulo, otro))) {
-      return persona
-    }
-  }
-
-  return null
-}
-
 function crearPersonaInicial() {
   const persona = sortearPersona()
   return [{
@@ -91,6 +27,7 @@ function crearPersonaInicial() {
     texto: persona.dialogoAparicion,
     spawn: {
       x: Math.random(),
+      aleatorioEspacio: Math.random(),
       desdeSuelo: Math.random(),
     },
   }]
@@ -107,21 +44,35 @@ export default function EscenaPersona({
   const pantalla = useRef(null)
   const solicitudProcesada = useRef(0)
   const { W, H } = usePantalla(pantalla)
+  const [scrollLeft, setScrollLeft] = useState(0)
   const fondo = useEsVertical() ? FONDOS.vertical : FONDOS.horizontal
   const [personas, setPersonas] = useState(crearPersonaInicial)
   const [personaSeleccionadaId, setPersonaSeleccionadaId] = useState(null)
   const [abierto, setAbierto] = useState(false)
   const flechaLista = useTrasEspera(abierto, ESPERA_FLECHA_MS)
+  const distribucion = W && H
+    ? distribuirPersonas(personas, W, H, fondo)
+    : { anchoEscena: W, personas }
+  const anchoEscena = distribucion.anchoEscena
+  const personasEnEscena = distribucion.personas
+  const panActivo = anchoEscena > W
   const personaInicialId = personas[0].id
-  const personaSeleccionada = personas.find(({ id }) => id === personaSeleccionadaId) || personas[0]
+  const personaSeleccionada = personasEnEscena.find(({ id }) => id === personaSeleccionadaId) || personasEnEscena[0]
   const puedeContinuar = personas.length < PERSONAS.length
   const vistaSeleccionada = W && H
-    ? vistaDePersona(W, H, fondo, personaSeleccionada)
+    ? vistaDePersona(W, H, fondo, personaSeleccionada, anchoEscena, scrollLeft)
     : null
 
   useEffect(() => {
     sessionStorage.setItem('persona-inicial', personaInicialId)
   }, [personaInicialId])
+
+  useEffect(() => {
+    if (!desdeCarga || !pantalla.current) return
+
+    pantalla.current.scrollLeft = 0
+    setScrollLeft(0)
+  }, [desdeCarga])
 
   useEffect(() => {
     if (
@@ -140,23 +91,19 @@ export default function EscenaPersona({
       return
     }
 
-    const ubicacion = buscarUbicacion(personas, W, H, fondo)
-    if (!ubicacion) {
-      solicitudProcesada.current = respuestaNueva.id
-      console.error('No se encontró una ubicación que respete el límite de solapamiento.')
-      return
-    }
-
     const nuevaPersona = disponibles[Math.floor(Math.random() * disponibles.length)]
-    solicitudProcesada.current = respuestaNueva.id
-    setPersonas((actuales) => [
-      ...actuales,
-      {
-        ...nuevaPersona,
-        texto: respuestaNueva.texto,
-        ...ubicacion,
+    const siguientePersona = {
+      ...nuevaPersona,
+      texto: respuestaNueva.texto,
+      spawn: {
+        x: Math.random(),
+        aleatorioEspacio: Math.random(),
+        desdeSuelo: Math.random(),
+        desplazamientoPies: 10,
       },
-    ])
+    }
+    solicitudProcesada.current = respuestaNueva.id
+    setPersonas([...personas, siguientePersona])
   }, [activa, respuestaNueva, W, H, fondo, personas])
 
   useEffect(() => {
@@ -171,19 +118,43 @@ export default function EscenaPersona({
   return (
     <section
       ref={pantalla}
-      className={`pantalla ${activa ? '' : 'pantalla--arriba'} ${abierto ? 'con-zoom' : ''} ${desdeCarga ? 'pantalla--desde-carga' : ''}`}
+      className={`pantalla ${activa ? '' : 'pantalla--arriba'} ${abierto ? 'con-zoom' : ''} ${desdeCarga ? 'pantalla--desde-carga' : ''} ${panActivo ? 'pantalla--pan-horizontal' : ''}`}
       style={{ '--desenfoque': `${ZOOM.desenfoque}px` }}
       inert={!activa}
+      tabIndex={panActivo ? 0 : undefined}
+      aria-label={panActivo ? 'Desliza horizontalmente para ver a todas las personas' : undefined}
+      onScroll={(evento) => setScrollLeft(evento.currentTarget.scrollLeft)}
       onClick={() => setAbierto(false)}
     >
       {vistaSeleccionada && (
         <div
           className="camara"
-          style={{ transform: abierto ? vistaSeleccionada.camara : 'none' }}
+          style={{
+            width: `${anchoEscena}px`,
+            transform: abierto ? vistaSeleccionada.camara : 'none',
+          }}
         >
-          <Imagen className="fondo" src={fondo.src} style={vistaSeleccionada.fondo} />
-          {personas.map((persona) => {
-            const vistaPersona = vistaDePersona(W, H, fondo, persona)
+          <Imagen
+            className="fondo"
+            src={panActivo ? FONDOS.horizontal.src : fondo.src}
+            style={panActivo ? {
+              left: 0,
+              top: 0,
+              width: anchoEscena,
+              height: H,
+              objectFit: 'cover',
+              objectPosition: 'center bottom',
+            } : vistaSeleccionada.fondo}
+          />
+          {personasEnEscena.map((persona) => {
+            const vistaPersona = vistaDePersona(
+              W,
+              H,
+              fondo,
+              persona,
+              anchoEscena,
+              scrollLeft,
+            )
             const otraPersona = persona.id !== personaSeleccionada.id
             const anchoPersona = vistaPersona.persona.height * (9 / 16)
             const anchoSeleccionada = vistaSeleccionada.persona.height * (9 / 16)
@@ -222,15 +193,19 @@ export default function EscenaPersona({
         abierto={abierto}
         texto={personaSeleccionada.texto}
         lado={personaSeleccionada.spawn.x >= 0.5 ? 'izquierda' : 'derecha'}
-        style={W > H && vistaSeleccionada ? {
-          '--dialogo-top': `${vistaSeleccionada.dialogoTop}px`,
-          '--dialogo-width': `${vistaSeleccionada.dialogoWidth}px`,
-          '--dialogo-left': `${vistaSeleccionada.dialogoLeft}px`,
-        } : undefined}
+        style={{
+          '--pan-scroll-left': `${scrollLeft}px`,
+          ...(W > H && vistaSeleccionada ? {
+            '--dialogo-top': `${vistaSeleccionada.dialogoTop}px`,
+            '--dialogo-width': `${vistaSeleccionada.dialogoWidth}px`,
+            '--dialogo-left': `${vistaSeleccionada.dialogoLeft + (panActivo ? scrollLeft : 0)}px`,
+          } : {}),
+        }}
       />
       <Flecha
         visible={flechaLista && puedeContinuar}
         imagen={imagenFlecha}
+        style={panActivo ? { left: `${scrollLeft + W / 2}px` } : undefined}
         alTocar={() => {
           if (!abierto || !personaSeleccionadaId || !puedeContinuar) return
 

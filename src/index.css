@@ -48,6 +48,16 @@ button, input, textarea, select { font: inherit; }
   translate: 0 100%;
   transition-delay: 1s;
 }
+.pantalla--pan-horizontal {
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x;
+  scrollbar-width: thin;
+}
+.pantalla--pan-horizontal .dialogo {
+  left: calc(50% + var(--pan-scroll-left, 0px));
+}
 .pantalla--carga {
   z-index: 2;
   translate: 0;
@@ -388,6 +398,7 @@ button, input, textarea, select { font: inherit; }
     translate: 0 0;
     width: var(--dialogo-width, min(44cqw, 48.4cqh * var(--ratio)));
   }
+  .pantalla--pan-horizontal .dialogo { left: var(--dialogo-left); }
   .dialogo--izquierda .dialogo__nube {
     transform: scaleX(-1);
   }
@@ -397,6 +408,9 @@ button, input, textarea, select { font: inherit; }
 }
 
 @media (min-width: 900px) and (orientation: landscape) {
+  .dialogo__scroll p {
+    font-size: clamp(13px, 5.8cqw, 28px);
+  }
   .logo {
     position: absolute;
     top: -11.2cqh;
@@ -432,6 +446,13 @@ button, input, textarea, select { font: inherit; }
   }
   .pronombres__opcion {
     width: min(27cqw, 150px);
+  }
+}
+
+@media (max-width: 700px) {
+  .flecha {
+    bottom: max(2px, env(safe-area-inset-bottom, 0px));
+    width: clamp(48px, 9cqh, 72px);
   }
 }
 

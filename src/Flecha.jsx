@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { FLECHA } from './config'
 import Imagen from './Imagen'
 
-export default function Flecha({ visible, alTocar, imagen = FLECHA }) {
+export default function Flecha({ visible, alTocar, imagen = FLECHA, style }) {
   const scrollConsumido = useRef(false)
 
   useEffect(() => {
@@ -12,7 +12,11 @@ export default function Flecha({ visible, alTocar, imagen = FLECHA }) {
     }
 
     const alDesplazar = (evento) => {
-      if (evento.deltaY <= 0 || scrollConsumido.current) return
+      if (
+        evento.deltaY <= 0
+        || Math.abs(evento.deltaX) > Math.abs(evento.deltaY)
+        || scrollConsumido.current
+      ) return
 
       evento.preventDefault()
       scrollConsumido.current = true
@@ -28,6 +32,7 @@ export default function Flecha({ visible, alTocar, imagen = FLECHA }) {
       type="button"
       className={visible ? 'flecha flecha--visible' : 'flecha'}
       aria-label="Continuar"
+      style={style}
       onClick={(e) => {
         e.stopPropagation()
         scrollConsumido.current = true

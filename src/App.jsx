@@ -86,10 +86,12 @@ export default function App() {
         alFinalizar={() => {
           cicloFondo.current.personaId = null
           cicloFondo.current.renovar = true
+          const textoRespuesta = respuesta
           setRespuestaNueva((anterior) => ({
             id: (anterior?.id ?? 0) + 1,
-            texto: respuesta,
+            texto: textoRespuesta,
           }))
+          setRespuesta('')
           setDesdeCarga(true)
           setEscena(1)
         }}
