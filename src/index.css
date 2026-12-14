@@ -419,7 +419,10 @@ button, input, textarea, select { font: inherit; }
     width: min(110cqw, 920px);
     height: auto;
   }
-  .mensaje { grid-row: 2; }
+  .mensaje {
+    grid-row: 2;
+    padding-top: 14cqh;
+  }
 }
 
 @media (orientation: portrait) {
