@@ -37,12 +37,38 @@ button, input, textarea, select { font: inherit; }
 .pantalla {
   position: absolute;
   inset: 0;
+  z-index: 0;
   overflow: clip;
   container-type: size;
   transition: translate 1s cubic-bezier(0.7, 0, 0.2, 1);
 }
+.pantalla:not(.pantalla--abajo):not(.pantalla--arriba) { z-index: 1; }
 .pantalla--arriba { translate: 0 -100%; }
-.pantalla--abajo { translate: 0 100%; }
+.pantalla--abajo {
+  translate: 0 100%;
+  transition-delay: 1s;
+}
+.pantalla--carga {
+  z-index: 2;
+  translate: 0;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.7s ease, visibility 0.7s ease;
+}
+.pantalla--carga-activa {
+  opacity: 1;
+  visibility: visible;
+}
+.pantalla--desde-carga {
+  translate: 0;
+  transition: none;
+  animation: pantalla-aparece 0.7s ease both;
+}
+@keyframes pantalla-aparece {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
 
 /* ---------- Escena 1 ---------- */
 .camara {
@@ -68,6 +94,15 @@ button, input, textarea, select { font: inherit; }
   background: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+  transition: filter 350ms ease, opacity 450ms ease;
+}
+.persona--desenfocada {
+  filter: blur(3px);
+}
+.persona--desvanecida {
+  filter: blur(5px);
+  opacity: 0;
+  pointer-events: none;
 }
 .persona__gif {
   display: block;
@@ -152,6 +187,7 @@ button, input, textarea, select { font: inherit; }
   object-fit: contain;
   rotate: 90deg; /* apunta a la derecha -> girada apunta abajo */
 }
+.flecha__imagen[src$="FLECHA1.png"] { scale: 1.55; }
 
 /* ---------- Escena 2 ---------- */
 .fondo-completo {
@@ -184,7 +220,7 @@ button, input, textarea, select { font: inherit; }
   padding-top: 8cqh;
   width: min(100%, 34ch);
   min-height: 0;
-  font-size: clamp(1.25rem, 3.2cqmin, 2rem);
+  font-size: clamp(2.3rem, 4.6cqh, 3.2rem);
   line-height: 1.5;
   text-align: center;
   overflow-wrap: anywhere;
@@ -246,10 +282,6 @@ button, input, textarea, select { font: inherit; }
   line-height: 1.4;
   text-align: left;
 }
-.respuesta__entrada:focus-visible {
-  outline: 2px solid #518d38;
-  outline-offset: 3px;
-}
 .respuesta__enviar {
   min-width: 200px;
   min-height: 80px;
@@ -263,7 +295,6 @@ button, input, textarea, select { font: inherit; }
   font-size: clamp(1.25rem, 2.5cqh, 1.75rem);
 }
 .respuesta__estado {
-  min-height: 1.5em;
   margin: 1cqh 0 0;
   font-size: clamp(0.875rem, 1.8cqh, 1.125rem);
 }
@@ -307,13 +338,19 @@ button, input, textarea, select { font: inherit; }
   aspect-ratio: 484 / 130;
   padding: 0;
   border: 0;
-  border-radius: 14px;
-  background: none;
+  background: transparent;
   cursor: pointer;
+  transition: transform 250ms ease-out, filter 250ms ease-out;
+}
+.pronombres__opcion:hover {
+  transform: translateY(-4px) scale(1.05);
+  filter: drop-shadow(0 10px 6px rgba(0, 0, 0, 0.4));
 }
 .pronombres__opcion--activa {
-  outline: 3px solid #518d38;
-  outline-offset: 3px;
+  transform: scale(1.22);
+}
+.pronombres__opcion--activa:hover {
+  transform: translateY(-4px) scale(1.26);
 }
 .pronombres__imagen {
   display: block;
@@ -372,6 +409,10 @@ button, input, textarea, select { font: inherit; }
 }
 
 @media (orientation: portrait) {
+  .logo {
+    width: min(80cqw, 480px);
+    height: 24cqh;
+  }
   .respuesta {
     padding-top: 17cqh;
   }
@@ -395,5 +436,6 @@ button, input, textarea, select { font: inherit; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pantalla, .camara, .fondo { transition: none; }
+  .pantalla, .camara, .fondo, .persona, .pronombres__opcion { transition: none; }
+  .pantalla--desde-carga { animation: none; }
 }

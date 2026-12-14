@@ -21,9 +21,15 @@ export function encuadre(W, H, fondo, spawn) {
   const focoX = W * (W > H ? focoHorizontal : 0.5)
   const xMin = izq + focoX / z
   const xMax = izq + w - (W - focoX) / z
-  const x = xMin + spawn.x * (xMax - xMin)
+  const anchoPersonaBase = altura * (9 / 16)
+  const x = spawn.posicionX === undefined
+    ? xMin + spawn.x * (xMax - xMin)
+    : anchoPersonaBase / 2 + spawn.posicionX * (W - anchoPersonaBase)
   const zonaSpawn = Math.min(alturaZonaSpawn * escala, H)
-  const pies = Math.min(H, H - spawn.desdeSuelo * zonaSpawn + 10)
+  const pies = Math.min(
+    H,
+    H - spawn.desdeSuelo * zonaSpawn + 10 + (spawn.desplazamientoPies ?? 0),
+  )
   const tx = limitar(focoX - z * x, W - z * (izq + w), -z * izq)
   const focoY = H * (W > H ? ZOOM.piesHorizontal : ZOOM.pies)
   const ty = limitar(focoY - z * pies, H - z * H, -z * arriba)

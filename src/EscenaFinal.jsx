@@ -3,7 +3,7 @@ import { useEsVertical, useTrasEspera } from './hooks'
 import Flecha from './Flecha'
 import Imagen from './Imagen'
 
-export default function EscenaFinal({ activa, alContinuar }) {
+export default function EscenaFinal({ activa, alContinuar, imagenFlecha }) {
   const vertical = useEsVertical()
   const flechaLista = useTrasEspera(activa, ESPERA_FLECHA_MS)
 
@@ -20,7 +20,7 @@ export default function EscenaFinal({ activa, alContinuar }) {
           <p>{ESCENA2.texto}</p>
         </div>
       </div>
-      <Flecha visible={flechaLista} alTocar={alContinuar} />
+      <Flecha visible={flechaLista} imagen={imagenFlecha} alTocar={alContinuar} />
     </section>
   )
 }

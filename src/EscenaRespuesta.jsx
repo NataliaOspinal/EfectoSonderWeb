@@ -4,11 +4,11 @@ import Imagen from './Imagen'
 
 export default function EscenaRespuesta({
   activa,
+  fondo,
   respuesta,
   alCambiarRespuesta,
   alContinuar,
 }) {
-  const [enviada, setEnviada] = useState(false)
   const [error, setError] = useState('')
 
   const enviar = (evento) => {
@@ -20,13 +20,12 @@ export default function EscenaRespuesta({
 
     alCambiarRespuesta(respuesta.trim())
     setError('')
-    setEnviada(true)
     alContinuar()
   }
 
   return (
     <section className={`pantalla ${activa ? '' : 'pantalla--abajo'}`} inert={!activa}>
-      <Imagen className="fondo-completo" src={ESCENA3.fondo} />
+      <Imagen className="fondo-completo" src={fondo} />
       <div className="respuesta">
         <h1 className="respuesta__subtitulo">{ESCENA3.subtitulo}</h1>
         <form className="respuesta__formulario" onSubmit={enviar}>
@@ -40,7 +39,6 @@ export default function EscenaRespuesta({
               value={respuesta}
               onChange={(evento) => {
                 alCambiarRespuesta(evento.target.value)
-                setEnviada(false)
                 setError('')
               }}
               required
@@ -48,9 +46,11 @@ export default function EscenaRespuesta({
             />
           </div>
           <button className="respuesta__enviar" type="submit">Enviar</button>
-          <p id="respuesta-error" className="respuesta__estado" role="status" aria-live="polite">
-            {error || (enviada ? 'Respuesta guardada.' : '')}
-          </p>
+          {error && (
+            <p id="respuesta-error" className="respuesta__estado" role="status" aria-live="polite">
+              {error}
+            </p>
+          )}
         </form>
       </div>
     </section>

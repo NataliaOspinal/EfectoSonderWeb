@@ -5,6 +5,8 @@ import Imagen from './Imagen'
 
 export default function EscenaPronombres({
   activa,
+  fondo,
+  imagenFlecha,
   pronombre,
   alElegir,
   alContinuar,
@@ -21,7 +23,7 @@ export default function EscenaPronombres({
 
   return (
     <section className={`pantalla ${activa ? '' : 'pantalla--abajo'}`} inert={!activa}>
-      <Imagen className="fondo-completo" src={ESCENA4.fondo} />
+      <Imagen className="fondo-completo" src={fondo} />
       <div className="pronombres">
         <h1 className="pronombres__titulo">{ESCENA4.subtitulo}</h1>
         <div className="pronombres__opciones" role="group" aria-label="Elige tus pronombres">
@@ -39,7 +41,11 @@ export default function EscenaPronombres({
           ))}
         </div>
       </div>
-      <Flecha visible={activa && flechaLista} alTocar={alContinuar} />
+      <Flecha
+        visible={activa && flechaLista}
+        imagen={imagenFlecha}
+        alTocar={alContinuar}
+      />
     </section>
   )
 }

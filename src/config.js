@@ -1,9 +1,11 @@
 // Las rutas son relativas a public/.
 
 export const ESPERA_FLECHA_MS = 4000 // 4 segundos
+export const ESPERA_CARGA_MS = 2400
 
 // Tu flecha debe apuntar a la DERECHA: el código la gira 90° hacia abajo
 export const FLECHA = 'UI/FLECHA1.png'
+export const FLECHA2 = 'UI/FLECHA2.png'
 
 // ---------- ESCENA 1 ----------
 // Las alturas de spawn se miden en píxeles de la imagen de fondo.
@@ -25,7 +27,7 @@ export const FONDOS = {
 }
 
 export const ZOOM = {
-  alturaPersona: 0.44, // alto de la persona con zoom (0.44 = 44% de la pantalla)
+  alturaPersona: 0.55, // alto de la persona con zoom (0.55 = 55% de la pantalla)
   focoHorizontal: 0.36, // deja espacio para el diálogo al lado opuesto
   pies: 0.96,          // posición vertical de los pies en pantallas verticales
   piesHorizontal: 0.9,
@@ -50,17 +52,26 @@ export const ESCENA2 = {
   texto: 'Es la sensación de darte cuenta de que cada persona tiene una vida tan real y compleja como la tuya.',
 }
 
+export const FONDO_VERDE = 'fondos/otros/PANTALLA_VERDE.jpeg'
+export const FONDOS_PERSONALES = [
+  FONDO_VERDE,
+  'fondos/otros/PANTALLA_MORADA.jpeg',
+  'fondos/otros/PANTALLA_AZUL.jpeg',
+]
+
 export const ESCENA3 = {
-  fondo: 'fondos/otros/PANTALLA_VERDE.jpeg',
   subtitulo: '¿Qué es lo que la gente no ve de ti?',
 }
 
 export const ESCENA4 = {
-  fondo: 'fondos/otros/PANTALLA_VERDE.jpeg',
   subtitulo: '¿Qué pronombres utilizas?',
   pronombres: [
     { id: 'ella', etiqueta: 'Ella', imagen: 'UI/pronombre-ella.png' },
     { id: 'el', etiqueta: 'Él', imagen: 'UI/pronombre-el.png' },
     { id: 'elle', etiqueta: 'Elle', imagen: 'UI/pronombre-elle.png' },
   ],
+}
+
+export const ESCENA_CARGA = {
+  fondo: 'fondos/otros/desktop-6.png',
 }
