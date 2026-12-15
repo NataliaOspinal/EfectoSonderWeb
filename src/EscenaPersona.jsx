@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ESPERA_FLECHA_MS, FONDOS, ZOOM } from './config'
 import { PERSONAS } from './datos/personas'
+import { personasDisponiblesPorPronombre } from './datos/personasDisponibles'
 import { distribuirPersonas, vistaDePersona } from './distribucionPersonas'
 import { useEsVertical, useTrasEspera } from './hooks'
 import { usePantalla } from './usePantalla'
@@ -43,6 +44,8 @@ export default function EscenaPersona({
 }) {
   const pantalla = useRef(null)
   const solicitudProcesada = useRef(0)
+  const enfoqueInicialPendiente = useRef(true)
+  const personaPendienteDeEnfocar = useRef(null)
   const { W, H } = usePantalla(pantalla)
   const [scrollLeft, setScrollLeft] = useState(0)
   const fondo = useEsVertical() ? FONDOS.vertical : FONDOS.horizontal
@@ -50,6 +53,7 @@ export default function EscenaPersona({
   const [personaSeleccionadaId, setPersonaSeleccionadaId] = useState(null)
   const [abierto, setAbierto] = useState(false)
   const flechaLista = useTrasEspera(abierto, ESPERA_FLECHA_MS)
+  const esMovil = W <= 700 && H > W
   const distribucion = W && H
     ? distribuirPersonas(personas, W, H, fondo)
     : { anchoEscena: W, personas }
@@ -62,6 +66,30 @@ export default function EscenaPersona({
   const vistaSeleccionada = W && H
     ? vistaDePersona(W, H, fondo, personaSeleccionada, anchoEscena, scrollLeft)
     : null
+
+  useLayoutEffect(() => {
+    if (!W || !H || !pantalla.current) return
+    if (!esMovil) return
+
+    const idPendiente = personaPendienteDeEnfocar.current
+    if (!idPendiente && !enfoqueInicialPendiente.current) return
+
+    const persona = personasEnEscena.find(({ id }) => (
+      idPendiente ? id === idPendiente : id === personaInicialId
+    ))
+    if (!persona) return
+
+    const posicion = vistaDePersona(W, H, fondo, persona, anchoEscena).persona.left
+    const limite = Math.max(0, anchoEscena * ZOOM.escalaMovil - W)
+    const siguienteScroll = Math.min(
+      Math.max(posicion * ZOOM.escalaMovil - W / 2, 0),
+      limite,
+    )
+    pantalla.current.scrollLeft = siguienteScroll
+    setScrollLeft(siguienteScroll)
+    personaPendienteDeEnfocar.current = null
+    enfoqueInicialPendiente.current = false
+  }, [W, H, esMovil, personasEnEscena, personaInicialId, anchoEscena, fondo])
 
   useEffect(() => {
     sessionStorage.setItem('persona-inicial', personaInicialId)
@@ -83,11 +111,15 @@ export default function EscenaPersona({
       || !H
     ) return
 
-    const gifsUsados = new Set(personas.map(({ gif }) => gif))
-    const disponibles = PERSONAS.filter(({ gif }) => !gifsUsados.has(gif))
+    const idsUsados = new Set(personas.map(({ id }) => id))
+    const disponibles = personasDisponiblesPorPronombre(
+      PERSONAS,
+      idsUsados,
+      respuestaNueva.pronombre,
+    )
     if (!disponibles.length) {
       solicitudProcesada.current = respuestaNueva.id
-      console.error('No quedan GIF de personas sin usar para añadir a la escena.')
+      console.error('No quedan personas sin usar para añadir a la escena.')
       return
     }
 
@@ -102,9 +134,13 @@ export default function EscenaPersona({
         desplazamientoPies: 10,
       },
     }
+    if (esMovil) {
+      personaPendienteDeEnfocar.current = siguientePersona.id
+      setPersonaSeleccionadaId(siguientePersona.id)
+    }
     solicitudProcesada.current = respuestaNueva.id
     setPersonas([...personas, siguientePersona])
-  }, [activa, respuestaNueva, W, H, fondo, personas])
+  }, [activa, respuestaNueva, W, H, fondo, personas, esMovil])
 
   useEffect(() => {
     if (!activa) return
@@ -121,8 +157,8 @@ export default function EscenaPersona({
       className={`pantalla ${activa ? '' : 'pantalla--arriba'} ${abierto ? 'con-zoom' : ''} ${desdeCarga ? 'pantalla--desde-carga' : ''} ${panActivo ? 'pantalla--pan-horizontal' : ''}`}
       style={{ '--desenfoque': `${ZOOM.desenfoque}px` }}
       inert={!activa}
-      tabIndex={panActivo ? 0 : undefined}
-      aria-label={panActivo ? 'Desliza horizontalmente para ver a todas las personas' : undefined}
+      tabIndex={panActivo && !abierto ? 0 : undefined}
+      aria-label={panActivo && !abierto ? 'Desliza horizontalmente para ver a todas las personas' : undefined}
       onScroll={(evento) => setScrollLeft(evento.currentTarget.scrollLeft)}
       onClick={() => setAbierto(false)}
     >
@@ -131,7 +167,11 @@ export default function EscenaPersona({
           className="camara"
           style={{
             width: `${anchoEscena}px`,
-            transform: abierto ? vistaSeleccionada.camara : 'none',
+            transform: abierto
+              ? vistaSeleccionada.camara
+              : esMovil
+                ? `translateY(${-H * (ZOOM.escalaMovil - 1)}px) scale(${ZOOM.escalaMovil})`
+                : 'none',
           }}
         >
           <Imagen
@@ -193,6 +233,7 @@ export default function EscenaPersona({
         abierto={abierto}
         texto={personaSeleccionada.texto}
         lado={personaSeleccionada.spawn.x >= 0.5 ? 'izquierda' : 'derecha'}
+        movil={esMovil}
         style={{
           '--pan-scroll-left': `${scrollLeft}px`,
           ...(W > H && vistaSeleccionada ? {
@@ -205,7 +246,8 @@ export default function EscenaPersona({
       <Flecha
         visible={flechaLista && puedeContinuar}
         imagen={imagenFlecha}
-        style={panActivo ? { left: `${scrollLeft + W / 2}px` } : undefined}
+        movil={esMovil}
+        style={panActivo && !esMovil ? { left: `${scrollLeft + W / 2}px` } : undefined}
         alTocar={() => {
           if (!abierto || !personaSeleccionadaId || !puedeContinuar) return
 

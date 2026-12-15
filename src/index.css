@@ -271,16 +271,14 @@ button, input, textarea, select { font: inherit; }
 .respuesta__campo {
   position: relative;
   width: min(35cqw, 560px);
-  aspect-ratio: 2.6;
+  aspect-ratio: 1.45;
   overflow: hidden;
   border-radius: 14px;
-  background: #dec29d;
+  background: url('/UI/TextArea.png') center / 100% auto no-repeat;
 }
 .respuesta__entrada {
   position: absolute;
-  inset: 10% 8%;
-  width: 84%;
-  height: 80%;
+  inset: 4% 12% 18%;
   padding: 0;
   border: 0;
   outline: 0;
@@ -288,8 +286,8 @@ button, input, textarea, select { font: inherit; }
   background: transparent;
   color: #111;
   font: inherit;
-  font-size: clamp(1.25rem, 3.8cqh, 2rem);
-  line-height: 1.4;
+  font-size: clamp(1rem, 2.2cqh, 1.25rem);
+  line-height: 1.25;
   text-align: left;
 }
 .respuesta__enviar {
@@ -427,15 +425,14 @@ button, input, textarea, select { font: inherit; }
 
 @media (orientation: portrait) {
   .logo {
-    width: min(80cqw, 480px);
-    height: 24cqh;
+    width: min(165cqw, 720px);
+    height: auto;
   }
   .respuesta {
     padding-top: 17cqh;
   }
   .respuesta__campo {
     width: min(80cqw, 560px);
-    aspect-ratio: 1.8;
   }
   .respuesta__enviar {
     min-width: 160px;
@@ -452,10 +449,80 @@ button, input, textarea, select { font: inherit; }
   }
 }
 
+@media (max-width: 700px) and (orientation: portrait) {
+  html, body {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  .pantalla--pan-horizontal {
+    scrollbar-width: none;
+    overscroll-behavior-x: none;
+  }
+  .pantalla--pan-horizontal::-webkit-scrollbar {
+    display: none;
+  }
+  .pantalla--carga {
+    background: #e2efd2;
+  }
+  .pantalla--carga .fondo-completo {
+    inset: auto;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    width: min(230cqw, 178cqh, 1100px);
+    height: auto;
+    object-fit: contain;
+  }
+  .pantalla--pan-horizontal.con-zoom {
+    overflow-x: hidden;
+    touch-action: pan-y;
+  }
+  .pantalla--pan-horizontal .dialogo {
+    position: fixed;
+    left: 50%;
+  }
+  .pantalla--pan-horizontal .flecha {
+    position: fixed;
+  }
+  .dialogo__scroll p {
+    font-size: clamp(15px, 7.5cqw, 36px);
+    line-height: 1.25;
+  }
+  .dialogo {
+    width: min(90cqw, 47.3cqh * var(--ratio));
+  }
+  .dialogo__scroll {
+    inset-block: clamp(8px, 2cqh, 16px);
+    padding-top: 5px;
+    touch-action: pan-y;
+  }
+  .contenido {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1cqh;
+    padding: 0 8cqw calc(clamp(48px, 10cqh, 90px) + 24px);
+  }
+  .logo {
+    margin-bottom: -8cqh;
+  }
+  .mensaje {
+    width: min(84cqw, 20em);
+    padding-top: 0;
+    transform: translateY(-8cqh);
+    font-size: clamp(1.65rem, 3.5cqh, 2rem);
+    line-height: 1.5;
+  }
+  .mensaje__subtitulo {
+    font-size: clamp(1.8rem, 4.4cqh, 2.4rem);
+  }
+  .respuesta__entrada {
+    font-size: clamp(1.25rem, 3cqh, 1.5rem);
+  }
+}
+
 @media (max-width: 700px) {
   .flecha {
     bottom: max(2px, env(safe-area-inset-bottom, 0px));
-    width: clamp(48px, 9cqh, 72px);
+    width: clamp(60px, 10cqh, 96px);
   }
 }
 

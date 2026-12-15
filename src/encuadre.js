@@ -25,7 +25,8 @@ export function encuadre(W, H, fondo, spawn, anchoEscena = W, scrollLeft = 0) {
   const x = spawn.posicionX === undefined
     ? xMin + spawn.x * (xMax - xMin)
     : anchoPersonaBase / 2 + spawn.posicionX * (anchoEscena - anchoPersonaBase)
-  const zonaSpawn = Math.min(alturaZonaSpawn * escala, H)
+  const ajusteSpawnMovil = W <= 700 && H > W ? 25 : 0
+  const zonaSpawn = Math.max(0, Math.min(alturaZonaSpawn * escala, H) - ajusteSpawnMovil)
   const pies = Math.min(
     H + 20,
     H - spawn.desdeSuelo * zonaSpawn + 10 + (spawn.desplazamientoPies ?? 0),
@@ -38,7 +39,7 @@ export function encuadre(W, H, fondo, spawn, anchoEscena = W, scrollLeft = 0) {
     )
     : limitar(focoX - z * x, W - z * (izq + w), -z * izq)
   const focoY = H * (W > H ? ZOOM.piesHorizontal : ZOOM.pies)
-  const ty = limitar(focoY - z * pies, H - z * H, -z * arriba)
+    const ty = limitar(focoY - z * pies, H - z * H, -z * arriba)
   const ratioDialogo = DIALOGO.ancho / DIALOGO.alto
   const escalaDialogo = W >= 900 ? 1.1 : 1
   const dialogoWidth = Math.min(W * 0.44, H * 0.484 * ratioDialogo) * escalaDialogo

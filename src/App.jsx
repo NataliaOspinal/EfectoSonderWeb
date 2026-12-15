@@ -76,10 +76,7 @@ export default function App() {
         imagenFlecha={imagenFlecha}
         pronombre={pronombre}
         alElegir={setPronombre}
-        alContinuar={() => {
-          setPronombre('')
-          setEscena(5)
-        }}
+        alContinuar={() => setEscena(5)}
       />
       <EscenaCarga
         activa={escena === 5}
@@ -90,8 +87,10 @@ export default function App() {
           setRespuestaNueva((anterior) => ({
             id: (anterior?.id ?? 0) + 1,
             texto: textoRespuesta,
+            pronombre,
           }))
           setRespuesta('')
+          setPronombre('')
           setDesdeCarga(true)
           setEscena(1)
         }}

@@ -28,6 +28,7 @@ export const FONDOS = {
 
 export const ZOOM = {
   alturaPersona: 0.55, // alto de la persona con zoom (0.55 = 55% de la pantalla)
+  escalaMovil: 1.12,
   focoHorizontal: 0.36, // deja espacio para el diálogo al lado opuesto
   pies: 0.96,          // posición vertical de los pies en pantallas verticales
   piesHorizontal: 0.9,
@@ -41,6 +42,13 @@ export const DIALOGO = {
   // Zona de la nube donde SÍ puede haber texto: arriba, derecha, abajo, izquierda.
   // Súbelos si el texto toca los bordes dibujados (la cola suele pedir más abajo).
   zonaTexto: '20% 19.8% 27% 24.2%',
+}
+
+export const DIALOGO_MOVIL = {
+  src: 'UI/nubecelular-limpia.png',
+  ancho: 1196,
+  alto: 869,
+  zonaTexto: '20% 20% 27% 20%',
 }
 
 // ---------- ESCENA 2 ----------

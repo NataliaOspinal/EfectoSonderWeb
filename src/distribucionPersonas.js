@@ -28,7 +28,57 @@ export function vistaDePersona(W, H, fondo, persona, anchoEscena = W, scrollLeft
   )
 }
 
+function distribuirPersonasMovil(personas, W, H, fondo) {
+  const ordenadas = personas
+    .map((persona, indice) => ({
+      persona,
+      semillaX: limitar(persona.spawn.x ?? (indice + 0.5) / personas.length, 0, 1),
+    }))
+    .sort((a, b) => a.semillaX - b.semillaX)
+  const medidas = ordenadas.map(({ persona }) => {
+    const spawn = { ...persona.spawn, x: 0.5, posicionX: 0.5 }
+    const vista = vistaDePersona(W, H, fondo, { ...persona, spawn })
+    return vista.persona.height * (9 / 16)
+  })
+  const anchoVista = W / ZOOM.escalaMovil
+  const separacionMinima = anchoVista * 0.12
+  const anchoPersonas = medidas.reduce((suma, ancho) => suma + ancho, 0)
+  const anchoEscena = Math.max(
+    W * 3,
+    anchoVista + anchoPersonas + separacionMinima * (personas.length - 1),
+  )
+  const espacioLibre = anchoEscena
+    - anchoVista
+    - anchoPersonas
+    - separacionMinima * (personas.length - 1)
+  let izquierda = anchoVista / 2 + espacioLibre * ordenadas[0].semillaX
+
+  return {
+    anchoEscena,
+    personas: ordenadas.map(({ persona, semillaX }, indice) => {
+      const ancho = medidas[indice]
+      const posicionX = limitar(izquierda / (anchoEscena - ancho), 0, 1)
+      const asignada = {
+        ...persona,
+        spawn: { ...persona.spawn, x: posicionX, posicionX },
+      }
+
+      if (indice < ordenadas.length - 1) {
+        izquierda += ancho
+          + separacionMinima
+          + espacioLibre * (ordenadas[indice + 1].semillaX - semillaX)
+      }
+
+      return asignada
+    }),
+  }
+}
+
 export function distribuirPersonas(personas, W, H, fondo) {
+  if (W <= 700 && H > W) {
+    return distribuirPersonasMovil(personas, W, H, fondo)
+  }
+
   const ordenadas = personas
     .map((persona, indice) => ({
       persona,

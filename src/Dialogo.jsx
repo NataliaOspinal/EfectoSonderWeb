@@ -1,10 +1,11 @@
 import { useLayoutEffect, useRef } from 'react'
-import { DIALOGO } from './config'
+import { DIALOGO, DIALOGO_MOVIL } from './config'
 import Imagen from './Imagen'
 
-export default function Dialogo({ abierto, texto, lado, style }) {
+export default function Dialogo({ abierto, texto, lado, movil, style }) {
+  const dialogo = movil ? DIALOGO_MOVIL : DIALOGO
   const zonaTexto = useRef(null)
-  const [arriba, derecha, abajo, izquierda] = DIALOGO.zonaTexto.split(' ')
+  const [arriba, derecha, abajo, izquierda] = dialogo.zonaTexto.split(' ')
   const ladosZonaTexto = lado === 'izquierda'
     ? { right: izquierda, left: derecha }
     : { right: derecha, left: izquierda }
@@ -62,10 +63,10 @@ export default function Dialogo({ abierto, texto, lado, style }) {
       className={`dialogo${lado === 'izquierda' ? ' dialogo--izquierda' : ''}`}
       role="dialog"
       aria-hidden={!abierto}
-      style={{ '--ratio': DIALOGO.ancho / DIALOGO.alto, ...style }}
+      style={{ '--ratio': dialogo.ancho / dialogo.alto, ...style }}
       onClick={(e) => e.stopPropagation()}
     >
-      <Imagen className="dialogo__nube" src={DIALOGO.src} />
+      <Imagen className="dialogo__nube" src={dialogo.src} />
 
       {/* El área superior queda fija mientras el texto se desplaza */}
       <div

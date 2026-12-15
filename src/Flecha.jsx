@@ -2,11 +2,11 @@ import { useEffect, useRef } from 'react'
 import { FLECHA } from './config'
 import Imagen from './Imagen'
 
-export default function Flecha({ visible, alTocar, imagen = FLECHA, style }) {
+export default function Flecha({ visible, alTocar, imagen = FLECHA, movil = false, style }) {
   const scrollConsumido = useRef(false)
 
   useEffect(() => {
-    if (!visible) {
+    if (!visible || movil) {
       scrollConsumido.current = false
       return
     }
@@ -25,7 +25,7 @@ export default function Flecha({ visible, alTocar, imagen = FLECHA, style }) {
 
     window.addEventListener('wheel', alDesplazar, { passive: false })
     return () => window.removeEventListener('wheel', alDesplazar)
-  }, [visible, alTocar])
+  }, [visible, movil, alTocar])
 
   return (
     <button
