@@ -405,6 +405,25 @@ button, input, textarea, select { font: inherit; }
   }
 }
 
+@media (min-width: 701px) and (orientation: landscape) {
+  .respuesta {
+    justify-content: center;
+    padding: 4cqh 8cqw;
+  }
+  .respuesta__formulario {
+    margin-top: clamp(12px, 2.4cqh, 28px);
+  }
+  .respuesta__campo {
+    width: min(35cqw, 560px, 65cqh);
+  }
+  .respuesta__entrada {
+    font-size: clamp(1.25rem, 3.8cqh, 1.75rem);
+  }
+  .respuesta__enviar {
+    margin-top: clamp(12px, 2cqh, 24px);
+  }
+}
+
 @media (min-width: 900px) and (orientation: landscape) {
   .dialogo__scroll p {
     font-size: clamp(13px, 5.8cqw, 28px);
