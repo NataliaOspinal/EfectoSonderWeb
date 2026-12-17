@@ -1,8 +1,10 @@
 # Cómo correr el proyecto
 
-1. Instala Node.js (versión LTS) desde https://nodejs.org
+Consulta [README.md](README.md) para la documentación completa del proyecto.
+
+1. Instala Node.js 20.19 o superior, o Node.js 22.12 o superior, desde https://nodejs.org
 2. Abre una terminal dentro de esta carpeta.
-3. `npm install`   (solo la primera vez)
+3. `npm install` (solo la primera vez)
 4. `npm run dev`   y abre la dirección que aparece (normalmente http://localhost:5173)
 
 Para verlo en tu celular (misma red Wi-Fi): `npm run dev -- --host` y abre la dirección "Network".

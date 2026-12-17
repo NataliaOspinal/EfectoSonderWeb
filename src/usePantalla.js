@@ -1,6 +1,10 @@
 import { useLayoutEffect, useState } from 'react'
 
-// Mide el elemento y avisa cada vez que cambia (girar el celular, achicar la ventana...)
+/**
+ * Obtiene las dimensiones visibles de un elemento y las actualiza al redimensionarse.
+ * @param {React.RefObject<HTMLElement>} ref - Referencia al elemento a medir.
+ * @returns {{W: number, H: number}} Ancho y alto disponibles.
+ */
 export function usePantalla(ref) {
   const [medida, setMedida] = useState({ W: 0, H: 0 })
   useLayoutEffect(() => {

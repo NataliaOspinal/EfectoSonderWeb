@@ -6,11 +6,19 @@ import EscenaRespuesta from './EscenaRespuesta'
 import EscenaPronombres from './EscenaPronombres'
 import EscenaCarga from './EscenaCarga'
 
+/**
+ * Selecciona aleatoriamente un fondo distinto al fondo recibido.
+ * @param {string} distintoDe - Ruta del fondo que no debe repetirse.
+ * @returns {string} Ruta del siguiente fondo seleccionado.
+ */
 function sortearFondo(distintoDe) {
   const opciones = FONDOS_PERSONALES.filter((fondo) => fondo !== distintoDe)
   return opciones[Math.floor(Math.random() * opciones.length)]
 }
 
+/**
+ * Coordina el estado global y la secuencia completa de escenas de la experiencia.
+ */
 export default function App() {
   const [escena, setEscena] = useState(1)
   const [respuesta, setRespuesta] = useState('')

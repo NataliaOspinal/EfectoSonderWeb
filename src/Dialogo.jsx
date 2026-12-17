@@ -2,6 +2,9 @@ import { useLayoutEffect, useRef } from 'react'
 import { DIALOGO, DIALOGO_MOVIL } from './config'
 import Imagen from './Imagen'
 
+/**
+ * Renderiza el diálogo asociado a una persona y ajusta su contenido al tamaño disponible.
+ */
 export default function Dialogo({ abierto, texto, lado, movil, style }) {
   const dialogo = movil ? DIALOGO_MOVIL : DIALOGO
   const zonaTexto = useRef(null)
@@ -18,6 +21,9 @@ export default function Dialogo({ abierto, texto, lado, movil, style }) {
     let tamanoDialogo = { width: dialogo.clientWidth, height: dialogo.clientHeight }
     let frame
 
+    /**
+     * Añade una compensación vertical para mantener el texto alineado con la retícula del diálogo.
+     */
     const ajustarLineas = () => {
       const estilo = getComputedStyle(zona)
       const altoLinea = parseFloat(getComputedStyle(parrafo).lineHeight)
@@ -43,6 +49,9 @@ export default function Dialogo({ abierto, texto, lado, movil, style }) {
     })
     observador.observe(zona)
     observador.observe(dialogo)
+    /**
+     * Recalcula la distribución del texto después de cargar las fuentes tipográficas.
+     */
     const alCargarFuente = () => {
       zona.style.removeProperty('--ajuste-lineas')
       cancelAnimationFrame(frame)

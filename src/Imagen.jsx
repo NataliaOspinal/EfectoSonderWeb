@@ -1,7 +1,8 @@
 import { useState } from 'react'
 
-// Muestra la imagen. Si todavía no existe el archivo, muestra un recuadro
-// con su nombre en MAYÚSCULAS para que sepas qué va ahí.
+/**
+ * Renderiza una imagen con una representación visible si el recurso no puede cargarse.
+ */
 export default function Imagen({ src, className, style }) {
   const [fallida, setFallida] = useState(null)
 

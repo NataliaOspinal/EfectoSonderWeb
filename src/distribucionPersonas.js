@@ -3,6 +3,12 @@ import { ZOOM } from './config.js'
 
 const limitar = (valor, minimo, maximo) => Math.min(Math.max(valor, minimo), maximo)
 
+/**
+ * Ajusta la profundidad visual de una persona según su distancia aparente.
+ * @param {object} fondo - Configuración visual del fondo.
+ * @param {number} factorTamano - Factor que modifica la altura de la persona.
+ * @returns {object} Configuración de fondo con la altura ajustada.
+ */
 function crearFondoPersona(fondo, factorTamano) {
   if (factorTamano === 1) return fondo
 
@@ -15,6 +21,16 @@ function crearFondoPersona(fondo, factorTamano) {
   }
 }
 
+/**
+ * Calcula el encuadre final de una persona dentro de la escena.
+ * @param {number} W - Ancho disponible.
+ * @param {number} H - Alto disponible.
+ * @param {object} fondo - Configuración del fondo activo.
+ * @param {object} persona - Datos y posición de la persona.
+ * @param {number} anchoEscena - Ancho total de la escena.
+ * @param {number} scrollLeft - Desplazamiento horizontal actual.
+ * @returns {object} Posiciones calculadas para cámara, fondo y persona.
+ */
 export function vistaDePersona(W, H, fondo, persona, anchoEscena = W, scrollLeft = 0) {
   const vistaBase = encuadre(W, H, fondo, persona.spawn, anchoEscena, scrollLeft)
   const factorTamano = 1 + (1 - vistaBase.persona.top / H) * 0.22
@@ -28,6 +44,10 @@ export function vistaDePersona(W, H, fondo, persona, anchoEscena = W, scrollLeft
   )
 }
 
+/**
+ * Distribuye las personas horizontalmente cuando la experiencia se muestra en móvil.
+ * @returns {{anchoEscena: number, personas: Array<object>}} Ancho y lista con posiciones asignadas.
+ */
 function distribuirPersonasMovil(personas, W, H, fondo) {
   const ordenadas = personas
     .map((persona, indice) => ({
@@ -74,6 +94,10 @@ function distribuirPersonasMovil(personas, W, H, fondo) {
   }
 }
 
+/**
+ * Distribuye las personas según el dispositivo y evita que se superpongan.
+ * @returns {{anchoEscena: number, personas: Array<object>}} Ancho y lista con posiciones asignadas.
+ */
 export function distribuirPersonas(personas, W, H, fondo) {
   if (W <= 700 && H > W) {
     return distribuirPersonasMovil(personas, W, H, fondo)

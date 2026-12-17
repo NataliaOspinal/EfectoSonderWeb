@@ -2,6 +2,9 @@ import { useEffect, useRef } from 'react'
 import { FLECHA } from './config'
 import Imagen from './Imagen'
 
+/**
+ * Renderiza el control de navegación y permite activarlo mediante clic o desplazamiento.
+ */
 export default function Flecha({ visible, alTocar, imagen = FLECHA, movil = false, style }) {
   const scrollConsumido = useRef(false)
 
@@ -11,6 +14,10 @@ export default function Flecha({ visible, alTocar, imagen = FLECHA, movil = fals
       return
     }
 
+    /**
+     * Convierte un desplazamiento vertical válido en una acción de navegación.
+     * @param {WheelEvent} evento - Evento de rueda del dispositivo.
+     */
     const alDesplazar = (evento) => {
       if (
         evento.deltaY <= 0

@@ -2,7 +2,16 @@ import { DIALOGO, ZOOM } from './config.js'
 
 const limitar = (v, min, max) => Math.min(Math.max(v, min), max)
 
-// Calcula dónde va el fondo, la persona y la "cámara" para una pantalla W x H
+/**
+ * Calcula el encuadre del fondo, la persona, la cámara y el diálogo para una pantalla.
+ * @param {number} W - Ancho disponible.
+ * @param {number} H - Alto disponible.
+ * @param {object} fondo - Configuración visual del fondo.
+ * @param {object} spawn - Datos de posición de la persona.
+ * @param {number} anchoEscena - Ancho total de la escena.
+ * @param {number} scrollLeft - Desplazamiento horizontal actual.
+ * @returns {object} Coordenadas y transformaciones calculadas.
+ */
 export function encuadre(W, H, fondo, spawn, anchoEscena = W, scrollLeft = 0) {
   const { ancho, alto, alturaZonaSpawn, persona } = fondo
 

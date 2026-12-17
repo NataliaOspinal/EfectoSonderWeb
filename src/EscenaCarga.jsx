@@ -2,6 +2,9 @@ import { useEffect } from 'react'
 import { ESCENA_CARGA, ESPERA_CARGA_MS } from './config'
 import Imagen from './Imagen'
 
+/**
+ * Muestra la escena de carga durante el intervalo configurado y activa la siguiente escena.
+ */
 export default function EscenaCarga({ activa, alFinalizar }) {
   useEffect(() => {
     if (!activa) return

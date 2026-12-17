@@ -9,8 +9,12 @@ import Dialogo from './Dialogo'
 import Flecha from './Flecha'
 import Imagen from './Imagen'
 
+/**
+ * Selecciona la persona inicial, evitando repetir la almacenada en la sesión.
+ * @returns {object} Objeto de datos de la persona seleccionada.
+ */
 function sortearPersona() {
-  // Solo mientras desarrollas: /?persona=7 fuerza la número 7
+  // En desarrollo permite seleccionar una persona mediante ?persona=N.
   if (import.meta.env.DEV) {
     const n = Number(new URLSearchParams(location.search).get('persona'))
     if (PERSONAS[n - 1]) return PERSONAS[n - 1]
@@ -21,6 +25,10 @@ function sortearPersona() {
   return opciones[Math.floor(Math.random() * opciones.length)]
 }
 
+/**
+ * Elige la primera persona y prepara sus propiedades iniciales de aparición.
+ * @returns {Array<object>} Lista inicial con la persona seleccionada.
+ */
 function crearPersonaInicial() {
   const persona = sortearPersona()
   return [{
@@ -34,6 +42,9 @@ function crearPersonaInicial() {
   }]
 }
 
+/**
+ * Gestiona la escena principal, el recorrido entre personas y la incorporación de respuestas.
+ */
 export default function EscenaPersona({
   activa,
   alContinuar,

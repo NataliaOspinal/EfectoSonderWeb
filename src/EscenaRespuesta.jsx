@@ -2,6 +2,9 @@ import { useState } from 'react'
 import { ESCENA3 } from './config'
 import Imagen from './Imagen'
 
+/**
+ * Recopila y valida la respuesta escrita por el usuario antes de continuar.
+ */
 export default function EscenaRespuesta({
   activa,
   fondo,
@@ -11,6 +14,10 @@ export default function EscenaRespuesta({
 }) {
   const [error, setError] = useState('')
 
+  /**
+   * Valida el formulario y avanza únicamente cuando existe una respuesta.
+   * @param {SubmitEvent} evento - Evento de envío del formulario.
+   */
   const enviar = (evento) => {
     evento.preventDefault()
     if (!respuesta.trim()) {

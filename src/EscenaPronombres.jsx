@@ -3,6 +3,9 @@ import { ESCENA4 } from './config'
 import Flecha from './Flecha'
 import Imagen from './Imagen'
 
+/**
+ * Permite seleccionar el pronombre asociado a la respuesta del usuario.
+ */
 export default function EscenaPronombres({
   activa,
   fondo,

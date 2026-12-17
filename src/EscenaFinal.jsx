@@ -3,6 +3,9 @@ import { useEsVertical, useTrasEspera } from './hooks'
 import Flecha from './Flecha'
 import Imagen from './Imagen'
 
+/**
+ * Presenta la explicación conceptual de Sonder y permite avanzar a la interacción.
+ */
 export default function EscenaFinal({ activa, alContinuar, imagenFlecha }) {
   const vertical = useEsVertical()
   const flechaLista = useTrasEspera(activa, ESPERA_FLECHA_MS)

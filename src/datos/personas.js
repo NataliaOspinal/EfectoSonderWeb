@@ -1,4 +1,4 @@
-// Las 15 personas con su id, gif, pronombres y contenido del primer diálogo
+// Catálogo de las 15 personas: identificador, pronombre, GIF y diálogo inicial.
 export const PERSONAS = [
   {
     id: 'persona-01',

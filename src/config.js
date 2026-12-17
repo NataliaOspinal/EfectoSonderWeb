@@ -1,4 +1,4 @@
-// Las rutas son relativas a public/.
+// Las rutas configuradas son relativas al directorio public/.
 
 export const ESPERA_FLECHA_MS = 4000 // 4 segundos
 export const ESPERA_CARGA_MS = 2400
@@ -7,8 +7,8 @@ export const ESPERA_CARGA_MS = 2400
 export const FLECHA = 'UI/FLECHA1.png'
 export const FLECHA2 = 'UI/FLECHA2.png'
 
-// ---------- ESCENA 1 ----------
-// Las alturas de spawn se miden en píxeles de la imagen de fondo.
+// Configuración visual de la escena de personas.
+// Las alturas de aparición se expresan en píxeles de la imagen de fondo.
 export const FONDOS = {
   horizontal: {
     src: 'fondos/horizontal.png',
@@ -39,8 +39,8 @@ export const DIALOGO = {
   src: 'UI/NUBEDIALOGO.png',
   ancho: 1199,
   alto: 1036,
-  // Zona de la nube donde SÍ puede haber texto: arriba, derecha, abajo, izquierda.
-  // Súbelos si el texto toca los bordes dibujados (la cola suele pedir más abajo).
+  // Márgenes internos del globo de diálogo: superior, derecha, inferior e izquierda.
+  // Ajustar estos valores si el texto invade los bordes ilustrados.
   zonaTexto: '20% 19.8% 27% 24.2%',
 }
 
@@ -51,7 +51,7 @@ export const DIALOGO_MOVIL = {
   zonaTexto: '20% 20% 27% 20%',
 }
 
-// ---------- ESCENA 2 ----------
+// Configuración visual y textual de las escenas 2 a 5.
 export const ESCENA2 = {
   fondoHorizontal: 'fondos/otros/Papel.jpeg',
   fondoVertical: 'fondos/otros/Papel.jpeg',
